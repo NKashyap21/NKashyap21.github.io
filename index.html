@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kashyap Nukala — Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0a0a0a;
+      --surface:  #111111;
+      --border:   #1e1e1e;
+      --accent:   #e8ff47;
+      --accent2:  #47c8ff;
+      --text:     #f0f0f0;
+      --muted:    #666;
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: .5;
+    }
+
+    /* ── Grid background ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .4;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 80px 0 64px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      padding: 4px 10px;
+      border: 1px solid var(--accent);
+      border-radius: 2px;
+      opacity: 0;
+      animation: fadeUp .5s .1s forwards;
+    }
+
+    h1 {
+      font-family: var(--font-head);
+      font-size: clamp(44px, 8vw, 80px);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -.03em;
+      opacity: 0;
+      animation: fadeUp .6s .2s forwards;
+    }
+
+    h1 span {
+      color: var(--accent);
+      display: block;
+    }
+
+    .headline-sub {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 20px;
+      max-width: 480px;
+      opacity: 0;
+      animation: fadeUp .6s .35s forwards;
+    }
+
+    .headline-sub strong { color: var(--text); font-weight: 400; }
+
+    .header-links {
+      display: flex;
+      gap: 16px;
+      margin-top: 36px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp .6s .5s forwards;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0a0a;
+      font-weight: 400;
+    }
+
+    .btn-primary:hover { box-shadow: 0 6px 24px rgba(232,255,71,.25); }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--muted);
+      box-shadow: 0 6px 20px rgba(0,0,0,.4);
+    }
+
+    /* ── Sections ── */
+    section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeUp .6s forwards;
+    }
+
+    section:nth-child(2) { animation-delay: .55s; }
+    section:nth-child(3) { animation-delay: .65s; }
+    section:nth-child(4) { animation-delay: .75s; }
+    section:nth-child(5) { animation-delay: .85s; }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent2);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    .section-label::before {
+      content: '// ';
+      color: var(--muted);
+    }
+
+    h2 {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 32px;
+      letter-spacing: -.02em;
+    }
+
+    /* ── Project cards ── */
+    .projects { display: grid; gap: 1px; background: var(--border); }
+
+    .project-card {
+      background: var(--bg);
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+      transition: background .15s;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .project-card:hover { background: var(--surface); }
+
+    .project-card:hover .project-arrow { transform: translate(3px, -3px); color: var(--accent); }
+
+    .project-num {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      margin-bottom: 8px;
+    }
+
+    .project-name {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -.01em;
+    }
+
+    .project-desc {
+      font-size: 12px;
+      color: #999;
+      line-height: 1.6;
+      max-width: 500px;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .project-tag {
+      font-size: 10px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 2px;
+    }
+
+    .project-arrow {
+      font-size: 18px;
+      color: var(--border);
+      transition: transform .2s, color .2s;
+      margin-top: 4px;
+    }
+
+    /* ── Skills ── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .skill-group {
+      background: var(--bg);
+      padding: 20px 24px;
+    }
+
+    .skill-group-title {
+      font-size: 10px;
+      color: var(--accent2);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .skill-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .skill-list li {
+      font-size: 12px;
+      color: #bbb;
+    }
+
+    .skill-list li::before {
+      content: '→ ';
+      color: var(--accent);
+      font-size: 10px;
+    }
+
+    /* ── Experience ── */
+    .exp-list { display: flex; flex-direction: column; gap: 0; }
+
+    .exp-item {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+    }
+
+    .exp-item:last-child { border-bottom: none; }
+
+    .exp-role {
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .exp-org {
+      font-size: 11px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .exp-desc {
+      font-size: 12px;
+      color: #999;
+      line-height: 1.6;
+    }
+
+    .exp-period {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      padding-top: 4px;
+    }
+
+    /* ── Stats row ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      margin-bottom: 48px;
+    }
+
+    .stat {
+      background: var(--bg);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    /* ── Contact ── */
+    .contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .contact-line {
+      font-family: var(--font-head);
+      font-size: clamp(22px, 4vw, 36px);
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+
+    .contact-line span { color: var(--accent); }
+
+    /* ── Footer ── */
+    footer {
+      padding: 32px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-name {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .footer-copy {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ── Mobile ── */
+    @media (max-width: 600px) {
+      .project-card { grid-template-columns: 1fr; }
+      .exp-item { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .contact-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="tag">Available for freelance</div>
+    <h1>Kashyap<span>Nukala.</span></h1>
+    <p class="headline-sub">
+      <strong>B.Tech MSME · IIT Hyderabad</strong> — I build fast, clean websites
+      for local businesses at student-friendly rates. Full-stack, quick turnaround.
+    </p>
+    <div class="header-links">
+      <a href="mailto:ms24btech11015@iith.ac.in" class="btn btn-primary">✉ Get in touch</a>
+      <a href="https://github.com/NKashyap21" target="_blank" rel="noopener" class="btn btn-ghost">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/kashyap-nukala-297750321/" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn ↗</a>
+    </div>
+  </header>
+
+  <!-- ── Stats ── -->
+  <section>
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-num">8.42</span>
+        <span class="stat-label">CPI at IIT-H</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">4+</span>
+        <span class="stat-label">Projects shipped</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">6k+</span>
+        <span class="stat-label">Users served</span>
+      </div>
+    </div>
+
+    <div class="section-label">what I offer</div>
+    <h2>Websites that actually work.</h2>
+    <p style="font-size:13px; color:#999; max-width:520px; line-height:1.8;">
+      Landing pages, business sites, booking pages — built mobile-first, fast-loading,
+      and easy to manage. Starting at <strong style="color:var(--accent)">₹5,000</strong>.
+      Most projects delivered in under a week.
+    </p>
+  </section>
+
+  <!-- ── Projects ── -->
+  <section>
+    <div class="section-label">work</div>
+    <h2>Things I've built.</h2>
+    <div class="projects">
+
+      <a href="https://website-2026-2027-dgad.vercel.app/" target="_blank" rel="noopener" class="project-card">
+        <div>
+          <div class="project-num">01</div>
+          <div class="project-name">E-Cell IIT Hyderabad</div>
+          <div class="project-desc">
+            Official website for IIT Hyderabad's Entrepreneurship Cell — built and deployed
+            for the institute's flagship entrepreneurship fest, handling hundreds of concurrent users.
+          </div>
+          <div class="project-tags">
+            <span class="project-tag">Next.js</span>
+            <span class="project-tag">JavaScript</span>
+            <span class="project-tag">Google APIs</span>
+            <span class="project-tag">Vercel</span>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+      </a>
+
+      <a href="https://www.duckit.in/" target="_blank" rel="noopener" class="project-card">
+        <div>
+          <div class="project-num">02</div>
+          <div class="project-name">Duckit</div>
+          <div class="project-desc">
+            A production web platform built and shipped as part of IIT Hyderabad's
+            core developer club, Lambda — serving the institute's student community.
+          </div>
+          <div class="project-tags">
+            <span class="project-tag">Next.js</span>
+            <span class="project-tag">Go</span>
+            <span class="project-tag">PostgreSQL</span>
+            <span class="project-tag">Redis</span>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+      </a>
+
+      <a href="https://github.com/NKashyap21" target="_blank" rel="noopener" class="project-card">
+        <div>
+          <div class="project-num">03</div>
+          <div class="project-name">Neural Network from Scratch</div>
+          <div class="project-desc">
+            Fully-connected MNIST classifier built in pure NumPy — 784→256→10 architecture,
+            ReLU + Softmax, Xavier init, achieving 95.6% test accuracy.
+          </div>
+          <div class="project-tags">
+            <span class="project-tag">Python</span>
+            <span class="project-tag">NumPy</span>
+            <span class="project-tag">ML</span>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ── Skills ── -->
+  <section>
+    <div class="section-label">skills</div>
+    <h2>Tech stack.</h2>
+    <div class="skills-grid">
+      <div class="skill-group">
+        <div class="skill-group-title">Frontend</div>
+        <ul class="skill-list">
+          <li>Next.js / React</li>
+          <li>Tailwind CSS</li>
+          <li>JavaScript</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <div class="skill-group-title">Backend</div>
+        <ul class="skill-list">
+          <li>Go (Golang)</li>
+          <li>Node.js</li>
+          <li>REST APIs</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <div class="skill-group-title">Data</div>
+        <ul class="skill-list">
+          <li>PostgreSQL</li>
+          <li>Redis</li>
+          <li>SQL</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <div class="skill-group-title">AI / ML</div>
+        <ul class="skill-list">
+          <li>LangChain / RAG</li>
+          <li>Ollama / LLMs</li>
+          <li>NumPy / Pandas</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Experience ── -->
+  <section>
+    <div class="section-label">experience</div>
+    <h2>Where I've contributed.</h2>
+    <div class="exp-list">
+
+      <div class="exp-item">
+        <div>
+          <div class="exp-role">Web Domain Head</div>
+          <div class="exp-org">E-Cell · IIT Hyderabad</div>
+          <div class="exp-desc">
+            Leading the web team for E-Cell's platforms — development strategy,
+            team coordination, and deployment pipelines for upcoming fests.
+          </div>
+        </div>
+        <div class="exp-period">May 2026 – Present</div>
+      </div>
+
+      <div class="exp-item">
+        <div>
+          <div class="exp-role">Development Coordinator</div>
+          <div class="exp-org">Lambda — Dev Club · IIT Hyderabad</div>
+          <div class="exp-desc">
+            Contributed to two production-grade institutional platforms —
+            mess.iith.dev serving ~6,000 students and the Key Access Management System.
+          </div>
+        </div>
+        <div class="exp-period">May 2025 – Apr 2026</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Contact ── -->
+  <section style="border-bottom:none;">
+    <div class="section-label">contact</div>
+    <div class="contact-row">
+      <div class="contact-line">
+        Let's build something<br><span>for your business.</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <a href="mailto:ms24btech11015@iith.ac.in" class="btn btn-primary">✉ ms24btech11015@iith.ac.in</a>
+        <a href="https://www.linkedin.com/in/kashyap-nukala-297750321/" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer>
+    <div class="footer-name">Kashyap Nukala</div>
+    <div class="footer-copy">IIT Hyderabad · 2024–28</div>
+  </footer>
+
+</div>
+</body>
+</html>
